@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations - Travel Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+   
+</head>
+
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- Navbar (Matches Home Page) -->
+    <nav class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+
+            <!-- Brand Logo -->
+            <a href="/" class="flex items-center space-x-2.5">
+                <svg class="w-8 h-8 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+                <span class="text-2xl font-extrabold text-blue-600 tracking-tight">
+                    Travel Explorer
+                </span>
+            </a>
+
+            <!-- Center Navigation Links -->
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-700">
+                <a href="/" class="hover:text-blue-600 transition">Home</a>
+                <a href="/destinations/" class="text-blue-600 font-semibold border-b-2 border-blue-600 py-1">Destinations</a>
+                <a href="/packages/" class="hover:text-blue-600 transition">Packages</a>
+                <a href="/about/" class="hover:text-blue-600 transition">About</a>
+                <a href="/contact/" class="hover:text-blue-600 transition">Contact</a>
+            </div>
+
+            <!-- Right Auth & CTA Buttons -->
+            <div class="flex items-center space-x-5 text-sm font-medium">
+                {% if request.user.is_authenticated %}
+                <span class="hidden sm:inline flex items-center space-x-1.5 text-gray-800">
+                    <span>{{ request.user.first_name|default:request.user.username }}</span>
+                </span>
+                <a href="{% url 'logout' %}" class="text-gray-700 hover:text-red-600 transition">Logout</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="hidden sm:flex items-center space-x-1.5 text-gray-700 hover:text-blue-600 transition">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span>Sign In</span>
+                </a>
+                <span class="hidden sm:inline text-gray-300">|</span>
+                <a href="{% url 'register' %}" class="hidden sm:inline text-gray-700 hover:text-blue-600 transition">
+                    Register
+                </a>
+                {% endif %}
+                <a href="/packages/" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-2.5 rounded-lg shadow-sm transition">
+                    Explore Tours
+                </a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Page Header Banner -->
+    <section class="relative bg-cover bg-center py-20 px-6"
+             style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80');">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900/80 via-slate-900/60 to-slate-900/40"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto text-white">
+            <span class="inline-block text-xs font-bold uppercase tracking-widest text-orange-400 mb-2">
+                Top Destinations
+            </span>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-3">
+                Explore Our Destinations
+            </h1>
+            <p class="text-gray-200 text-base md:text-lg max-w-2xl">
+                Discover handpicked locations across the country and start planning your next getaway.
+            </p>
+        </div>
+    </section>
+
+    <!-- Destinations Grid -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+
+        <!-- Section Subheader -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-4">
+            <div>
+                <h2 class="text-2xl font-extrabold text-gray-900">All Available Destinations</h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Showing {{ places|length }} destination{{ places|length|pluralize }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Django Loop Cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            {% for place in places %}
+            <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-lg transition flex flex-col justify-between group">
+
+                <div>
+                    <!-- Card Image (Different image per location) -->
+                    <div class="relative h-52 overflow-hidden bg-blue-900">
+                        {% if place.image %}
+                            <img src="{{ place.image.url }}" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif "goa" in place.name|lower %}
+                            <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif "manali" in place.name|lower or "shimla" in place.name|lower %}
+                            <img src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif "jaipur" in place.name|lower or "udaipur" in place.name|lower %}
+                            <img src="https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif "kerala" in place.name|lower or "alleppey" in place.name|lower or "munnar" in place.name|lower %}
+                            <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif "agra" in place.name|lower or "delhi" in place.name|lower %}
+                            <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif "rishikesh" in place.name|lower or "haridwar" in place.name|lower %}
+                            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif forloop.counter == 1 %}
+                            <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif forloop.counter == 2 %}
+                            <img src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif forloop.counter == 3 %}
+                            <img src="https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif forloop.counter == 4 %}
+                            <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% elif forloop.counter == 5 %}
+                            <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="{{ place.name }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        {% endif %}
+
+                        <!-- State Badge -->
+                        <span class="absolute top-3 left-3 bg-blue-600/95 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+                            {{ place.state }}
+                        </span>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-6">
+                        <div class="flex items-center space-x-1.5 text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>{{ place.state }}</span>
+                        </div>
+
+                        <h2 class="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition mb-2">
+                            {{ place.name }}
+                        </h2>
+
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            {{ place.description }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="px-6 py-4 bg-gray-50/70 border-t border-gray-100 flex justify-between items-center">
+                    <span class="text-xs font-medium text-gray-500">Popular Spot</span>
+                    <a href="/packages/" class="text-sm font-semibold text-orange-500 hover:text-orange-600 transition">
+                        View Packages →
+                    </a>
+                </div>
+
+            </div>
+            {% empty %}
+            <!-- Empty State -->
+            <div class="col-span-full bg-white rounded-2xl border border-gray-100 p-12 text-center shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900 mb-1">No destinations found</h3>
+                <p class="text-gray-500 text-sm">Check back soon for new travel destinations!</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</body>
+</html>
